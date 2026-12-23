@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" aria-labelledby="title desc">
+  <title id="title">纸墨线条示例插图</title>
+  <desc id="desc">雾蓝色山形线条与一枚小朱砂圆点</desc>
+  <rect width="960" height="420" fill="#fbf8f1"/>
+  <circle cx="730" cy="105" r="34" fill="#a84b3c" opacity=".82"/>
+  <path d="M0 320C140 260 180 150 310 215C430 275 475 105 620 180C760 250 800 220 960 135V420H0Z" fill="#dce5e8"/>
+  <path d="M0 340C155 300 225 235 350 270C500 310 600 210 720 260C820 302 885 260 960 240" fill="none" stroke="#718996" stroke-width="3" opacity=".6"/>
+  <path d="M105 110H490M105 135H420" stroke="#252a2e" stroke-width="4" stroke-linecap="round" opacity=".16"/>
+</svg>

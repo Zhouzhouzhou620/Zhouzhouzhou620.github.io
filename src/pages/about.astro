@@ -1,0 +1,62 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import EmptyState from "../components/EmptyState.astro";
+import { friends } from "../data/friends";
+import { siteConfig } from "../data/site";
+---
+
+<BaseLayout title="关于" description="关于本站、关注方向、技术栈、联系方式与友情链接。">
+  <header class="page-header">
+    <p class="eyebrow">在此停留片刻</p>
+    <h1>关于我</h1>
+    <p>个人介绍与关注方向为占位内容，可自行修改；外部链接统一在站点配置中维护。</p>
+  </header>
+
+  <div class="about-sections">
+    <section aria-labelledby="about-intro">
+      <h2 id="about-intro">个人介绍</h2>
+      <p>这里可以写一段简短的自我介绍，例如喜欢记录什么、为什么建立这个网站，以及希望长期分享哪些内容。</p>
+    </section>
+
+    <section aria-labelledby="about-focus">
+      <h2 id="about-focus">正在学习或关注的方向</h2>
+      <ul class="plain-list">
+        <li>Web 前端与静态网站</li>
+        <li>知识整理与长期写作</li>
+        <li>浏览器本地数据与隐私保护</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="about-stack">
+      <h2 id="about-stack">技术栈</h2>
+      <ul class="inline-list" aria-label="技术栈占位列表">
+        <li>HTML / CSS</li>
+        <li>JavaScript / TypeScript</li>
+        <li>Astro / Markdown</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="about-contact">
+      <h2 id="about-contact">联系方式</h2>
+      <p>邮箱占位：<a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a></p>
+      <p>GitHub：<a href={siteConfig.github} target="_blank" rel="noreferrer">{siteConfig.github}</a></p>
+      <p>CSDN 博客：<a href={siteConfig.csdnBlog} target="_blank" rel="noreferrer">{siteConfig.csdnBlog}</a></p>
+    </section>
+
+    <section aria-labelledby="about-friends">
+      <h2 id="about-friends">友情链接</h2>
+      {friends.length > 0 ? (
+        <ul class="friend-list">
+          {friends.map((friend) => (
+            <li class="card">
+              <h3><a href={friend.url} target="_blank" rel="noreferrer">{friend.name}</a></h3>
+              <p>{friend.description}</p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <EmptyState title="暂时没有友链" description="可在 src/data/friends.ts 中添加友情链接。" />
+      )}
+    </section>
+  </div>
+</BaseLayout>

@@ -1,0 +1,22 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { formatDate, toISODate } from "../utils/content";
+import { withBase } from "../utils/url";
+import TagList from "./TagList.astro";
+
+interface Props {
+  post: CollectionEntry<"blog">;
+}
+
+const { post } = Astro.props;
+---
+
+<article class="card post-card">
+  <div class="card-meta">
+    <time datetime={toISODate(post.data.date)}>{formatDate(post.data.date)}</time>
+    {post.data.category && <span>{post.data.category}</span>}
+  </div>
+  <h2><a href={withBase(`/blog/${post.id}/`)}>{post.data.title}</a></h2>
+  <p>{post.data.summary}</p>
+  <TagList tags={post.data.tags} />
+</article>

@@ -1,0 +1,81 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import NoteCard from "../../components/NoteCard.astro";
+import EmptyState from "../../components/EmptyState.astro";
+import { gardenStatusLabels, type GardenStatus } from "../../utils/content";
+
+const notes = (await getCollection("garden"))
+  .sort((a, b) => b.data.updated.getTime() - a.data.updated.getTime());
+const statuses = Object.entries(gardenStatusLabels) as [GardenStatus, string][];
+const tags = [...new Set(notes.flatMap((note) => note.data.tags))].sort((a, b) => a.localeCompare(b, "zh-CN"));
+---
+
+<BaseLayout title="数字花园" description="持续修订、彼此连接的长期知识笔记。">
+  <header class="page-header">
+    <p class="eyebrow">让想法慢慢生长</p>
+    <h1>数字花园</h1>
+    <p>这里保存不急于定稿的笔记。状态代表修订进度，而不是质量评分。</p>
+  </header>
+
+  {notes.length === 0 ? (
+    <EmptyState title="花园还没有笔记" description="在 src/content/garden/ 中新增 Markdown 文件即可种下第一株幼苗。" />
+  ) : (
+    <>
+      <section class="garden-filters" aria-label="筛选数字花园笔记">
+        <label>
+          成长状态
+          <select id="garden-status-filter">
+            <option value="all">全部状态</option>
+            {statuses.map(([value, label]) => <option value={value}>{label}</option>)}
+          </select>
+        </label>
+        <label>
+          标签
+          <select id="garden-tag-filter">
+            <option value="all">全部标签</option>
+            {tags.map((tag) => <option value={tag}>{tag}</option>)}
+          </select>
+        </label>
+        <p id="garden-filter-result" class="filter-result" aria-live="polite">共 {notes.length} 条笔记</p>
+      </section>
+      <div class="card-list" id="garden-note-list">
+        {notes.map((note) => <NoteCard note={note} />)}
+      </div>
+      <EmptyState
+        id="garden-filter-empty"
+        title="没有符合条件的笔记"
+        description="可以更换成长状态或标签，也可以重新选择“全部”。"
+        hidden={true}
+      />
+    </>
+  )}
+</BaseLayout>
+
+<script>
+  const statusFilter = document.querySelector<HTMLSelectElement>("#garden-status-filter");
+  const tagFilter = document.querySelector<HTMLSelectElement>("#garden-tag-filter");
+  const cards = document.querySelectorAll<HTMLElement>("[data-note-card]");
+  const result = document.querySelector<HTMLParagraphElement>("#garden-filter-result");
+  const empty = document.querySelector<HTMLElement>("#garden-filter-empty");
+
+  const filterNotes = () => {
+    if (!statusFilter || !tagFilter || !result) return;
+
+    let visibleCount = 0;
+    cards.forEach((card) => {
+      const tags = JSON.parse(card.dataset.tags ?? "[]") as string[];
+      const matchesStatus = statusFilter.value === "all" || card.dataset.status === statusFilter.value;
+      const matchesTag = tagFilter.value === "all" || tags.includes(tagFilter.value);
+      const visible = matchesStatus && matchesTag;
+      card.hidden = !visible;
+      if (visible) visibleCount += 1;
+    });
+
+    result.textContent = `显示 ${visibleCount} 条笔记，共 ${cards.length} 条`;
+    if (empty) empty.hidden = visibleCount !== 0;
+  };
+
+  statusFilter?.addEventListener("change", filterNotes);
+  tagFilter?.addEventListener("change", filterNotes);
+</script>

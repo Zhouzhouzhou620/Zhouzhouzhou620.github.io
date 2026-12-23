@@ -1,0 +1,72 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import TagList from "../../components/TagList.astro";
+import { formatDate, gardenStatusLabels, toISODate } from "../../utils/content";
+import { withBase } from "../../utils/url";
+
+export async function getStaticPaths() {
+  const notes = await getCollection("garden");
+
+  return notes.map((note) => ({
+    params: { slug: note.id },
+    props: {
+      note,
+      relatedNotes: note.data.related.flatMap((id) => {
+        const related = notes.find((item) => item.id === id);
+        return related ? [related] : [];
+      }),
+    },
+  }));
+}
+
+interface Props {
+  note: CollectionEntry<"garden">;
+  relatedNotes: CollectionEntry<"garden">[];
+}
+
+const { note, relatedNotes } = Astro.props;
+const { Content } = await render(note);
+---
+
+<BaseLayout title={note.data.title} description={note.data.summary}>
+  <article class="article">
+    <a class="back-link" href={withBase("/garden/")}>← 返回数字花园</a>
+    <header class="article-header">
+      <p>
+        <span class:list={["status-badge", `status-${note.data.status}`]}>
+          {gardenStatusLabels[note.data.status]}
+        </span>
+      </p>
+      <h1>{note.data.title}</h1>
+      <p class="article-summary">{note.data.summary}</p>
+      <div class="article-dates">
+        <span>创建于 <time datetime={toISODate(note.data.created)}>{formatDate(note.data.created)}</time></span>
+        <span>更新于 <time datetime={toISODate(note.data.updated)}>{formatDate(note.data.updated)}</time></span>
+      </div>
+      <TagList tags={note.data.tags} />
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <footer class="article-footer">
+      <section class="related-notes" aria-labelledby="related-title">
+        <h2 id="related-title">相关笔记</h2>
+        {relatedNotes.length > 0 ? (
+          <ul>
+            {relatedNotes.map((related) => (
+              <li>
+                <a href={withBase(`/garden/${related.id}/`)}>{related.data.title}</a>
+                <p>{related.data.summary}</p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="muted">暂未关联其他笔记，可在 frontmatter 的 related 字段中添加笔记标识。</p>
+        )}
+      </section>
+    </footer>
+  </article>
+</BaseLayout>

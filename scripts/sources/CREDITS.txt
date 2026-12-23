@@ -1,0 +1,17 @@
+Butterfly cut-outs used by scripts/build_assets.py
+==================================================
+
+The ten butterfly silhouettes (butterfly_00.png ... butterfly_09.png) were
+extracted from a public-domain plate:
+
+  R. C. Punnett, "Mimicry in Butterflies" (1915), plate reproduced by the
+  Biodiversity Heritage Library and uploaded to Wikimedia Commons as
+  "Mimicry in butterflies White Background.jpg".
+
+  https://commons.wikimedia.org/wiki/File:Mimicry_in_butterflies_White_Background.jpg
+  https://www.biodiversitylibrary.org/pageimage/8180530
+  Licence: Public domain (as marked on Wikimedia Commons)
+
+Each cut-out was converted to a neutral-grey, semi-transparent PNG with a soft
+alpha mask. No attribution is required for the public-domain source; this note
+is kept only for provenance.

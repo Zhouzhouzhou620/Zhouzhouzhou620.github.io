@@ -1,0 +1,78 @@
+---
+import { siteConfig } from "../data/site";
+import { withBase } from "../utils/url";
+
+const currentPath = Astro.url.pathname.endsWith("/")
+  ? Astro.url.pathname
+  : `${Astro.url.pathname}/`;
+
+function isActive(href: string): boolean {
+  const target = withBase(href);
+  return href === "/" ? currentPath === target : currentPath.startsWith(target);
+}
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="site-brand" href={withBase("/")} aria-label={`${siteConfig.name}首页`}>
+      <span class="site-mark" aria-hidden="true">墨</span>
+      <span>{siteConfig.name}</span>
+    </a>
+    <button
+      class="menu-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-navigation"
+      aria-label="打开导航菜单"
+      data-menu-toggle
+    >
+      菜单
+    </button>
+    <nav id="site-navigation" class="site-nav" aria-label="主导航" data-site-nav data-open="false">
+      <ul>
+        {
+          siteConfig.navigation.map((item) => (
+            <li>
+              <a
+                href={withBase(item.href)}
+                aria-current={isActive(item.href) ? "page" : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+  const navigation = document.querySelector<HTMLElement>("[data-site-nav]");
+
+  if (toggle && navigation) {
+    const setMenu = (open: boolean) => {
+      navigation.dataset.open = String(open);
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "关闭导航菜单" : "打开导航菜单");
+    };
+
+    toggle.addEventListener("click", () => {
+      setMenu(toggle.getAttribute("aria-expanded") !== "true");
+    });
+
+    navigation.addEventListener("click", (event) => {
+      if (event.target instanceof HTMLAnchorElement) {
+        setMenu(false);
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+        setMenu(false);
+        toggle.focus();
+      }
+    });
+  }
+</script>

@@ -1,0 +1,29 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { formatDate, gardenStatusLabels, toISODate } from "../utils/content";
+import { withBase } from "../utils/url";
+import TagList from "./TagList.astro";
+
+interface Props {
+  note: CollectionEntry<"garden">;
+}
+
+const { note } = Astro.props;
+---
+
+<article
+  class="card note-card"
+  data-note-card
+  data-status={note.data.status}
+  data-tags={JSON.stringify(note.data.tags)}
+>
+  <div class="card-meta">
+    <span class:list={["status-badge", `status-${note.data.status}`]}>
+      {gardenStatusLabels[note.data.status]}
+    </span>
+    <span>更新于 <time datetime={toISODate(note.data.updated)}>{formatDate(note.data.updated)}</time></span>
+  </div>
+  <h2><a href={withBase(`/garden/${note.id}/`)}>{note.data.title}</a></h2>
+  <p>{note.data.summary}</p>
+  <TagList tags={note.data.tags} />
+</article>

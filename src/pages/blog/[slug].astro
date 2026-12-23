@@ -1,0 +1,91 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import TagList from "../../components/TagList.astro";
+import { formatDate, toISODate } from "../../utils/content";
+import { withBase } from "../../utils/url";
+
+export async function getStaticPaths() {
+  const posts = (await getCollection("blog", ({ data }) => !data.draft))
+    .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      previous: posts[index + 1] ?? null,
+      next: posts[index - 1] ?? null,
+    },
+  }));
+}
+
+interface Props {
+  post: CollectionEntry<"blog">;
+  previous: CollectionEntry<"blog"> | null;
+  next: CollectionEntry<"blog"> | null;
+}
+
+const { post, previous, next } = Astro.props;
+const { Content } = await render(post);
+---
+
+<BaseLayout title={post.data.title} description={post.data.summary}>
+  <article class="article">
+    <a class="back-link" href={withBase("/blog/")}>← 返回博客列表</a>
+    <header class="article-header">
+      {post.data.category && <p class="eyebrow">{post.data.category}</p>}
+      <h1>{post.data.title}</h1>
+      <p class="article-summary">{post.data.summary}</p>
+      <div class="article-dates">
+        <span>发布于 <time datetime={toISODate(post.data.date)}>{formatDate(post.data.date)}</time></span>
+        {post.data.updated && (
+          <span>更新于 <time datetime={toISODate(post.data.updated)}>{formatDate(post.data.updated)}</time></span>
+        )}
+      </div>
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <footer class="article-footer">
+      <section class="article-taxonomy" aria-labelledby="article-tags">
+        <h2 id="article-tags">文章标签</h2>
+        <TagList tags={post.data.tags} />
+      </section>
+
+      <nav class="article-navigation" aria-label="上一篇与下一篇">
+        <div>
+          {previous ? (
+            <a href={withBase(`/blog/${previous.id}/`)}>
+              <span>上一篇（较早）</span>
+              <strong>{previous.data.title}</strong>
+            </a>
+          ) : <span class="article-nav-end">已经是最早一篇</span>}
+        </div>
+        <div>
+          {next ? (
+            <a href={withBase(`/blog/${next.id}/`)}>
+              <span>下一篇（较新）</span>
+              <strong>{next.data.title}</strong>
+            </a>
+          ) : <span class="article-nav-end">已经是最新一篇</span>}
+        </div>
+      </nav>
+
+      <section class="article-notice" aria-labelledby="article-license">
+        <h2 id="article-license">版权与更新说明</h2>
+        <p>
+          本文为个人站点内容，转载请注明出处。若内容有修订，以本页显示的更新日期为准。
+          {!post.data.updated && "本文暂未记录额外更新。"}
+        </p>
+      </section>
+
+      {/* 评论区预留：未来可在此处接入基于 GitHub 或独立服务的评论组件。 */}
+      <section class="comments-placeholder" aria-labelledby="article-comments">
+        <h2 id="article-comments">评论</h2>
+        <p>评论功能暂未启用，这里为后续组件预留位置。</p>
+      </section>
+    </footer>
+  </article>
+</BaseLayout>

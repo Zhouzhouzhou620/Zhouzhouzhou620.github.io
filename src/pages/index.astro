@@ -1,0 +1,78 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PostCard from "../components/PostCard.astro";
+import NoteCard from "../components/NoteCard.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import EmptyState from "../components/EmptyState.astro";
+import { projects } from "../data/projects";
+import { siteConfig } from "../data/site";
+import { withBase } from "../utils/url";
+
+const posts = (await getCollection("blog", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 3);
+const notes = (await getCollection("garden"))
+  .sort((a, b) => b.data.updated.getTime() - a.data.updated.getTime())
+  .slice(0, 3);
+const featuredProjects = projects.filter((project) => project.featured).slice(0, 3);
+---
+
+<BaseLayout title={siteConfig.name}>
+  <section class="hero">
+    <p class="eyebrow">一方纸墨，几处生长</p>
+    <h1>{siteConfig.name}</h1>
+    <p class="hero-description">{siteConfig.description}</p>
+    <nav class="quick-links" aria-label="内容入口">
+      <a href={withBase("/blog/")}>阅读博客</a>
+      <a href={withBase("/garden/")}>走进花园</a>
+      <a href={withBase("/projects/")}>看看项目</a>
+      <a class="quick-link-private" href={withBase("/private/")}>进入私人空间</a>
+    </nav>
+  </section>
+
+  <section class="home-section" aria-labelledby="recent-posts">
+    <div class="section-heading">
+      <div>
+        <p class="section-kicker">最近写下</p>
+        <h2 id="recent-posts">最近文章</h2>
+      </div>
+      <a href={withBase("/blog/")}>全部文章</a>
+    </div>
+    {posts.length > 0 ? (
+      <div class="card-list">{posts.map((post) => <PostCard post={post} />)}</div>
+    ) : (
+      <EmptyState title="还没有公开文章" description="新增博客 Markdown 文件后，文章会显示在这里。" />
+    )}
+  </section>
+
+  <section class="home-section" aria-labelledby="recent-notes">
+    <div class="section-heading">
+      <div>
+        <p class="section-kicker">持续修订</p>
+        <h2 id="recent-notes">花园新叶</h2>
+      </div>
+      <a href={withBase("/garden/")}>全部笔记</a>
+    </div>
+    {notes.length > 0 ? (
+      <div class="card-list">{notes.map((note) => <NoteCard note={note} />)}</div>
+    ) : (
+      <EmptyState title="花园还没有笔记" description="新增数字花园 Markdown 文件后，笔记会显示在这里。" />
+    )}
+  </section>
+
+  <section class="home-section" aria-labelledby="featured-projects">
+    <div class="section-heading">
+      <div>
+        <p class="section-kicker">做一些小东西</p>
+        <h2 id="featured-projects">精选项目</h2>
+      </div>
+      <a href={withBase("/projects/")}>全部项目</a>
+    </div>
+    {featuredProjects.length > 0 ? (
+      <div class="project-grid">{featuredProjects.map((project) => <ProjectCard project={project} />)}</div>
+    ) : (
+      <EmptyState title="暂未设置精选项目" description="在项目数据文件中将 featured 设为 true 即可展示。" />
+    )}
+  </section>
+</BaseLayout>

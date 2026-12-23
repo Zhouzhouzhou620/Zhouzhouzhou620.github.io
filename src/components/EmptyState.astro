@@ -1,0 +1,20 @@
+---
+interface Props {
+  title?: string;
+  description?: string;
+  id?: string;
+  hidden?: boolean;
+}
+
+const {
+  title = "这里还没有内容",
+  description = "写下第一篇文章或笔记后，这里就会出现内容。",
+  id,
+  hidden = false,
+} = Astro.props;
+---
+
+<div id={id} class="empty-state" hidden={hidden}>
+  <h2>{title}</h2>
+  <p>{description}</p>
+</div>

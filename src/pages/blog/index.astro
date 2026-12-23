@@ -1,0 +1,33 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PostCard from "../../components/PostCard.astro";
+import EmptyState from "../../components/EmptyState.astro";
+
+const posts = (await getCollection("blog", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const years = [...new Set(posts.map((post) => post.data.date.getUTCFullYear()))];
+---
+
+<BaseLayout title="博客" description="按日期与年份归档的全部博客文章。">
+  <header class="page-header">
+    <p class="eyebrow">写下完整的一段思考</p>
+    <h1>博客笔记</h1>
+    <p>文章按发布日期倒序排列，并按年份简单归档。</p>
+  </header>
+
+  {posts.length === 0 ? (
+    <EmptyState title="还没有公开文章" description="在 src/content/blog/ 中新增 Markdown 文件即可开始写作。" />
+  ) : (
+    years.map((year) => (
+      <section class="archive-section" aria-labelledby={`archive-${year}`}>
+        <h2 class="archive-year" id={`archive-${year}`}>{year} 年</h2>
+        <div class="card-list">
+          {posts.filter((post) => post.data.date.getUTCFullYear() === year).map((post) => (
+            <PostCard post={post} />
+          ))}
+        </div>
+      </section>
+    ))
+  )}
+</BaseLayout>

@@ -1,0 +1,15 @@
+---
+import { siteConfig } from "../data/site";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>© {year} {siteConfig.author} · 保留文字与笔记的温度。</p>
+    <div class="footer-links">
+      <a href={siteConfig.github} target="_blank" rel="noreferrer">GitHub</a>
+      <a href={siteConfig.csdnBlog} target="_blank" rel="noreferrer">CSDN 博客</a>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,105 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="私人空间" description="仅保存在当前浏览器 IndexedDB 中的本地笔记。">
+  <div class="private-page">
+    <header class="page-header private-intro">
+      <p class="eyebrow">只留在这台设备上的文字</p>
+      <h1>私人空间</h1>
+      <p>第一版提供本地笔记、简单搜索和 JSON 备份，不连接后端，也没有账号系统。</p>
+    </header>
+
+    <section class="local-banner" aria-label="本地数据提示">
+      <strong>数据仅保存在当前浏览器</strong>
+      <p>笔记不会上传到 GitHub、CSDN 或任何服务器。请定期导出备份，避免浏览器清理数据后无法恢复。</p>
+    </section>
+
+    <div class="private-actions" aria-label="备份操作">
+      <button class="button button-primary" id="export-backup" type="button">导出备份</button>
+      <button class="button" id="import-backup" type="button">导入备份</button>
+      <input id="import-file" type="file" accept="application/json,.json" hidden aria-label="选择 JSON 备份文件" />
+    </div>
+    <p id="backup-status" class="backup-status" role="status" aria-live="polite">正在检查本地数据库…</p>
+
+    <details class="privacy-details">
+      <summary>了解数据安全与边界</summary>
+      <ul>
+        <li>私人空间的数据不会上传到 GitHub 或服务器，所有读写都发生在当前浏览器中。</li>
+        <li>清除浏览器数据、更换浏览器、更换设备或使用无痕模式，可能导致数据无法访问。</li>
+        <li>第一版没有账号密码和服务端加密，不适合保存密码、证件号码等高度敏感信息。</li>
+        <li>未来若增加密码加密，需要单独设计密钥派生、加密算法、恢复密钥和备份兼容方案，不能把密码明文保存在 IndexedDB 或 localStorage。</li>
+      </ul>
+    </details>
+
+    <noscript><p class="local-banner">私人空间需要 JavaScript 和 IndexedDB 才能运行，请在浏览器中启用 JavaScript。</p></noscript>
+
+    <div class="private-workspace">
+      <section class="card notes-panel" aria-labelledby="notes-panel-title">
+        <div class="panel-heading">
+          <h2 id="notes-panel-title">我的笔记</h2>
+          <button class="button" id="new-note" type="button">新建笔记</button>
+        </div>
+        <label class="search-label" for="note-search">
+          搜索标题、正文或标签
+          <input id="note-search" type="search" placeholder="输入关键词" autocomplete="off" />
+        </label>
+        <p id="notes-count" class="notes-count">共 0 篇</p>
+        <ul id="notes-list" class="notes-list" aria-label="本地笔记列表"></ul>
+        <div id="notes-empty" class="private-empty">
+          <h3>还没有本地笔记</h3>
+          <p>点击“新建笔记”，写下只保存在这里的第一段文字。</p>
+        </div>
+        <div id="search-empty" class="private-empty" hidden>
+          <h3>没有找到匹配的笔记</h3>
+          <p>可以尝试更短的关键词，或清空搜索框。</p>
+        </div>
+      </section>
+
+      <section class="card editor-panel" aria-labelledby="editor-panel-title">
+        <div class="panel-heading">
+          <h2 id="editor-panel-title">笔记编辑器</h2>
+        </div>
+        <div id="editor-empty" class="private-empty">
+          <h3>选择或新建一篇笔记</h3>
+          <p>正文按纯文本保存。本版不提供 Markdown 预览，也不会把输入作为 HTML 插入页面。</p>
+        </div>
+        <form id="note-form" hidden>
+          <label class="field" for="note-title">
+            标题
+            <input id="note-title" name="title" type="text" maxlength="200" required autocomplete="off" />
+          </label>
+          <label class="field" for="note-content">
+            正文
+            <textarea id="note-content" name="content" rows="14" placeholder="在这里写下正文……"></textarea>
+          </label>
+          <label class="field" for="note-tags">
+            标签
+            <input id="note-tags" name="tags" type="text" placeholder="例如：想法，摘录" autocomplete="off" />
+            <span class="field-help">使用中文或英文逗号分隔标签。</span>
+          </label>
+          <div class="editor-status-row">
+            <p id="save-status" class="save-status" role="status" aria-live="polite"></p>
+            <div class="form-actions">
+              <button class="button button-primary" id="save-note" type="submit">保存笔记</button>
+              <button class="button button-danger" id="delete-note" type="button">删除笔记</button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <dialog id="database-warning" class="dialog" aria-labelledby="database-warning-title" aria-describedby="database-warning-description">
+    <h2 id="database-warning-title">检测到异常：数据库清空。</h2>
+    <p id="database-warning-description">这台浏览器留有本站的历史使用痕迹，但本地数据库为空或缺少初始化信息。可能是浏览器清理站点数据、磁盘存储回收、数据库损坏后自动重建等原因造成的。如果有备份，请优先导入备份；在确认恢复前，建议先不要写入新的重要内容。</p>
+    <div class="dialog-actions">
+      <button class="button button-primary" id="warning-import" type="button">导入备份文件</button>
+      <button class="button" id="warning-ignore" type="button">无视，关闭此提示</button>
+    </div>
+  </dialog>
+</BaseLayout>
+
+<script>
+  import "../../scripts/private/main";
+</script>

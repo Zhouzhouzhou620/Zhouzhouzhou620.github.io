@@ -1,0 +1,22 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import EmptyState from "../components/EmptyState.astro";
+import { projects } from "../data/projects";
+---
+
+<BaseLayout title="项目" description="个人项目、技术标签与在线预览。">
+  <header class="page-header">
+    <p class="eyebrow">把想法做成可以使用的东西</p>
+    <h1>项目展示</h1>
+    <p>这里使用演示项目占位。项目名称、简介、链接和精选状态都在独立数据文件中维护。</p>
+  </header>
+
+  {projects.length > 0 ? (
+    <div class="project-grid">
+      {projects.map((project) => <ProjectCard project={project} />)}
+    </div>
+  ) : (
+    <EmptyState title="还没有项目" description="在 src/data/projects.ts 中添加项目数据即可展示。" />
+  )}
+</BaseLayout>
